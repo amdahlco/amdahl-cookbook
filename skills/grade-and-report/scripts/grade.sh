@@ -5,7 +5,7 @@
 #   draft.md      the draft, sent verbatim as `message`
 #   request.json  OR a request object: `message`, and optionally `context`,
 #                 `recipient`, `recipient_notes`, `message_type`, `channel`,
-#                 `evidence`. The recipient fields are beta, per workspace.
+#                 `evidence`. Every workspace takes the recipient fields.
 #   run-dir       where grade.json + report.md are written (created if missing)
 #   context.json  optional {"facts": [...], "rules": [...]}; replaces any
 #                 `context` in request.json

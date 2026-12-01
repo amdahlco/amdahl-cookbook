@@ -56,8 +56,8 @@ does not compare with a grade from this call.
 
    A fact backs only the claim it states, and it is never counted as a customer
    quote. To say who the draft is for, use a request file (`request.json`) with
-   `message` and `recipient`; the recipient fields are beta, per workspace, and
-   a workspace without them ignores them and names them in `ignored_params`.
+   `message` and `recipient` (`email`, `name`, `company` and `domain` when you
+   know them). Every workspace takes the recipient fields.
 
 2. **Grade.**
 
