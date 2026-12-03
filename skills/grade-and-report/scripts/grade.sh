@@ -10,7 +10,7 @@
 #   context.json  optional {"facts": [...], "rules": [...]}; replaces any
 #                 `context` in request.json
 #
-# Calls POST messages/optimize with mode "grade". The grade answers on the same
+# Calls POST messages/outbound with mode "grade". The grade answers on the same
 # call; nothing is written. `evidence` defaults to AMDAHL_EVIDENCE (workspace),
 # so the four evidence lines are graded against this workspace's conversations.
 #

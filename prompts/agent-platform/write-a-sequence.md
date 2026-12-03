@@ -1,12 +1,12 @@
 # Write a sequence from a goal and a plan
 
-**What this does**: Writes a multi-email sequence with no drafts. You give the goal and a plan (what each email is for). Your code calls the Message Optimizer once per email, in order. Each call carries the goal and that email's job as `context.rules`, and the emails already written as `context.prior_touches`.
+**What this does**: Writes a multi-email sequence with no drafts. You give the goal and a plan (what each email is for). Your code calls Outbound once per email, in order. Each call carries the goal and that email's job as `context.rules`, and the emails already written as `context.prior_touches`.
 
 **When to use it**: You know what the sequence is for and how many emails it needs, but you have no copy yet. If you already have the emails, see [Improve a sequence](improve-a-sequence.md).
 
 ## Why this matters
 
-The optimizer writes from `context`. A draft is optional: with no `message`, it writes from the facts and rules you send. Rules say what a message must do, so a rule that names the goal and the email's job tells the writer why this email exists. `prior_touches` tell it what the reader has already seen.
+Outbound writes from `context`. A draft is optional: with no `message`, it writes from the facts and rules you send. Rules say what a message must do, so a rule that names the goal and the email's job tells the writer why this email exists. `prior_touches` tell it what the reader has already seen.
 
 Amdahl returns text. It sends no email and starts no campaign.
 
@@ -15,8 +15,8 @@ Amdahl returns text. It sends no email and starts no campaign.
 | | |
 |---|---|
 | Operation | `messages.optimize` |
-| REST | `POST https://app.amdahl.ai/api/platform/v1/messages/optimize` |
-| MCP | `optimize_message` |
+| REST | `POST https://app.amdahl.ai/api/platform/v1/messages/outbound` |
+| MCP | `outbound_message` |
 | Scope | `messages:execute`, and the key's member needs the editor role or above |
 
 ## What a call with no draft needs
@@ -74,7 +74,7 @@ for i, step in plan:                         # in order, one call at a time
       }
     }
     if touches: body.context.prior_touches = touches
-    result = POST /messages/optimize body
+    result = POST /messages/outbound body
     stop if result.ok is false
     final[i] = result.message
     touches.append({ on: <day>, channel: "email", summary: result.message[0:500] })
@@ -86,7 +86,7 @@ for i, step in plan:                         # in order, one call at a time
 Email 2 of 4. Email 1 is already written, so it goes in as a touch.
 
 ```bash
-curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/optimize" \
+curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/outbound" \
   -H "Authorization: Bearer $AMDAHL_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -139,7 +139,7 @@ Write a {n}-email sequence with Amdahl. Goal: {goal}.
 Plan: {email 1 name and job}, {email 2 name and job}, and so on.
 Facts about the recipient and the offer: {facts}.
 
-Call optimize_message once per email, in order, with channel "email" and no message. For email k, send context.rules with "This sequence: <goal>" and "This is email k of n: <name>. Its job: <job>.", context.facts, and context.prior_touches built from the emails already written. Each touch is { "on": today as YYYY-MM-DD, "channel": "email", "summary": the email text, cut to 500 characters }.
+Call outbound_message once per email, in order, with channel "email" and no message. For email k, send context.rules with "This sequence: <goal>" and "This is email k of n: <name>. Its job: <job>.", context.facts, and context.prior_touches built from the emails already written. Each touch is { "on": today as YYYY-MM-DD, "channel": "email", "summary": the email text, cut to 500 characters }.
 
 Stop if a call returns ok false, and tell me why. Show me each email with its what_changed line and any omitted or placeholders rows. Do not send anything.
 ```
@@ -154,6 +154,6 @@ Stop if a call returns ok false, and tell me why. Show me each email with its wh
 ## See also
 
 - [Improve a sequence](improve-a-sequence.md): the same loop with drafts.
-- [Reasons on each change](optimize-reasons.md): `changes`, `added_claims` and `placeholders`.
+- [Reasons on each change](outbound-reasons.md): `changes`, `added_claims` and `placeholders`.
 - [Ground and draft](../../skills/ground-and-draft/SKILL.md): ground an email in your customers' words, then let Amdahl write it.
 - [Agent platform overview](README.md): the doors, the scopes, the surface.

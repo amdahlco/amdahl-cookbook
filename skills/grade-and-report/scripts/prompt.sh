@@ -10,8 +10,8 @@
 #                at least 2, and 6 gives a reportable held-out lift), `context`,
 #                `channel`, `idempotency_key`
 #
-# Calls POST messages/optimize_prompt (202, a run_id), then reads
-# GET messages/optimize_prompt/<id>?wait_ms=30000 until the run settles. A run
+# Calls POST messages/outbound_prompt (202, a run_id), then reads
+# GET messages/outbound_prompt/<id>?wait_ms=30000 until the run settles. A run
 # takes minutes.
 #
 # Writes:

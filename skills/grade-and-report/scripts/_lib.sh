@@ -3,19 +3,19 @@
 # grade call. The cards live in _card.sh (sourced at the end of this file), and
 # the prompt-run helpers in _prompt.sh (sourced by prompt.sh only).
 #
-# Every script here calls the Message Optimizer, so the retry/backoff logic
+# Every script here calls Outbound, so the retry/backoff logic
 # lives once. A retry policy that only some call sites use is a retry policy
 # that does not exist.
 #
 # The calls:
-#   POST messages/optimize            with mode "grade": grades one draft, on the
+#   POST messages/outbound            with mode "grade": grades one draft, on the
 #                                     same call. Writes nothing.
-#   POST messages/optimize_prompt     starts a prompt run (202, a run_id).
-#   GET  messages/optimize_prompt/:id reads it; ?wait_ms= holds the read open.
+#   POST messages/outbound_prompt     starts a prompt run (202, a run_id).
+#   GET  messages/outbound_prompt/:id reads it; ?wait_ms= holds the read open.
 #
 # ## Why the transport is this defensive
 #
-# Each workspace may run 3 optimizes at the same time and start 12 in any 60
+# Each workspace may run 3 Outbound runs at the same time and start 12 in any 60
 # seconds. Every API key, connector session and the console count together. A
 # call over a limit waits in line for up to 15 seconds and is then refused with
 # HTTP 429 and a `Retry-After`. A naive retry loop cannot tell "refused because
@@ -48,7 +48,7 @@ AMDAHL_KEY="${AMDAHL_KEY:-${AMDAHL_API_KEY:-${AMDAHL_MCP_API_KEY:-}}}"
 AMDAHL_EVIDENCE="${AMDAHL_EVIDENCE:-workspace}"
 
 # How long the server holds a prompt-run read open waiting for the run to
-# settle. `GET messages/optimize_prompt/<id>?wait_ms=30000` blocks up to 30s
+# settle. `GET messages/outbound_prompt/<id>?wait_ms=30000` blocks up to 30s
 # (the server's ceiling). Set to 0 to fall back to tight polling on
 # AMDAHL_POLL_INTERVAL.
 AMDAHL_WAIT_MS="${AMDAHL_WAIT_MS:-30000}"
@@ -80,7 +80,7 @@ AMDAHL_BREAKER_FILE="${AMDAHL_BREAKER_FILE:-${TMPDIR:-/tmp}/amdahl_breaker.$PPID
 # from the one knob rather than being a second one.
 AMDAHL_RL_FILE="${AMDAHL_BREAKER_FILE}.rl"
 
-# curl's wall clock. A grade answers on the same call, and the Optimizer's own
+# curl's wall clock. A grade answers on the same call, and Outbound's own
 # deadline is 300 seconds, so the default sits above it. It must also outlast a
 # blocking prompt-run read, so it is never below wait_ms + 30s.
 HTTP_TIMEOUT="${AMDAHL_HTTP_TIMEOUT:-330}"
@@ -414,7 +414,7 @@ PY
 # dropped connection therefore cannot grade the draft twice.
 grade_draft() {
   local resp ok reason detail
-  resp=$(api_call POST "messages/optimize" "$1") || return 1
+  resp=$(api_call POST "messages/outbound" "$1") || return 1
   printf '%s' "$resp"
   ok=$(printf '%s' "$resp" | jsonpath data.ok)
   if [ "$ok" != "True" ] && [ "$ok" != "true" ]; then

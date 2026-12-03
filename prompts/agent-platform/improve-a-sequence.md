@@ -1,12 +1,12 @@
 # Improve a sequence: one email at a time, in order
 
-**What this does**: Improves a multi-email sequence with the Message Optimizer, one call per email, in order. Each call carries the improved earlier emails as `context.prior_touches`, so email 2 is written as the next message to someone who read email 1, not as a first touch. This is the developer view (REST + MCP payloads) of what the console's Optimizer does with a sequence.
+**What this does**: Improves a multi-email sequence with Outbound, one call per email, in order. Each call carries the improved earlier emails as `context.prior_touches`, so email 2 is written as the next message to someone who read email 1, not as a first touch. This is the developer view (REST + MCP payloads) of what Outbound in the console does with a sequence.
 
 **When to use it**: You have two or more drafted emails (a cadence from your sequencer, or one your own agent wrote) and you want each email improved so that the set reads as one conversation. If you have no drafts yet, see [Write a sequence from a goal and a plan](write-a-sequence.md).
 
 ## Why this matters
 
-One optimize call improves one message. Send email 3 on its own and it reads as a first touch: it introduces the sender again and repeats points that email 1 already made. Send the earlier emails as `prior_touches` and the server writes the message "as a follow-up, not a first touch". The message may refer to those touches.
+One Outbound call improves one message. Send email 3 on its own and it reads as a first touch: it introduces the sender again and repeats points that email 1 already made. Send the earlier emails as `prior_touches` and the server writes the message "as a follow-up, not a first touch". The message may refer to those touches.
 
 Amdahl returns text. It sends no email and starts no campaign. Your code or your agent puts the result where it belongs.
 
@@ -15,8 +15,8 @@ Amdahl returns text. It sends no email and starts no campaign. Your code or your
 | | |
 |---|---|
 | Operation | `messages.optimize` |
-| REST | `POST https://app.amdahl.ai/api/platform/v1/messages/optimize` |
-| MCP | `optimize_message` |
+| REST | `POST https://app.amdahl.ai/api/platform/v1/messages/outbound` |
+| MCP | `outbound_message` |
 | Scope | `messages:execute`, and the key's member needs the editor role or above |
 
 Authenticate with a Customer agent key, sent as `Authorization: Bearer $AMDAHL_KEY`. Make one with the CLI: `amdahl keys create --preset agent`.
@@ -49,7 +49,7 @@ touches = []
 for k, draft in drafts:                      # in order, one call at a time
     body = { message: draft, channel: "email" }
     if touches: body.context = { prior_touches: touches }
-    result = POST /messages/optimize body
+    result = POST /messages/outbound body
     stop if result.ok is false
     text = result.message                    # the version to use
     final[k] = text
@@ -66,7 +66,7 @@ The console sends today's date as `on` for each touch. Do the same unless you kn
 Email 1. No `context`, because nothing came before it.
 
 ```bash
-curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/optimize" \
+curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/outbound" \
   -H "Authorization: Bearer $AMDAHL_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -93,7 +93,7 @@ The response below is cut to the fields this recipe reads.
 Email 2. The `summary` is email 1 as returned: the `Subject:` line, a blank line, the body, cut to 500 characters.
 
 ```bash
-curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/optimize" \
+curl -sS -X POST "https://app.amdahl.ai/api/platform/v1/messages/outbound" \
   -H "Authorization: Bearer $AMDAHL_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -118,16 +118,16 @@ Email 2 has no `Subject:` line because it is a reply in the same thread. The res
 - **`ok: false`.** No message was produced. Read `reason` and `detail`, stop, and fix that email. Later emails need this one.
 - **`outcome`.** `rewritten`: use `message`. `kept`: no rewrite beat your draft, so `message` is your own text, and `unchanged` is `true`. Use it as it is. `needs_input`: Amdahl wrote nothing and `message` is absent. Read `ask`.
 - **`omitted`.** Each row is `{what, why}`: something the message could not do with your input. One check applies to a sequence. When your input records earlier contact and the first sentence after the greeting does not refer to it, or the message repeats that contact's points, a row named "Building on what came before" says so. Show the `why` to the sender.
-- **`placeholders`.** A non-empty list means a fill-in slot is still in `message`. See [Reasons on each change](optimize-reasons.md#open-slots).
-- **`ignored_params`.** Names a parameter that changed nothing. Where the optimizer does not read `prior_touches` yet, the response names them here.
-- **`changes`.** The reason for each edit. See [Reasons on each change](optimize-reasons.md).
+- **`placeholders`.** A non-empty list means a fill-in slot is still in `message`. See [Reasons on each change](outbound-reasons.md#open-slots).
+- **`ignored_params`.** Names a parameter that changed nothing. Where Outbound does not read `prior_touches` yet, the response names them here.
+- **`changes`.** The reason for each edit. See [Reasons on each change](outbound-reasons.md).
 
 ## Paste this into Claude
 
 The MCP-native version, with the Amdahl connector on:
 
 ```
-Improve this email sequence with Amdahl, in order. Call optimize_message once per email, with channel "email".
+Improve this email sequence with Amdahl, in order. Call outbound_message once per email, with channel "email".
 
 For email 1, send the draft only. For email k, send its draft and context.prior_touches built from my improved emails 1 to k-1. Each touch is { "on": today as YYYY-MM-DD, "channel": "email", "summary": the improved email text, cut to 500 characters }. Keep the most recent 10.
 
@@ -156,7 +156,7 @@ Email 3: {paste}
 ## See also
 
 - [Write a sequence from a goal and a plan](write-a-sequence.md): the same loop with no drafts.
-- [Reasons on each change](optimize-reasons.md): `changes`, `added_claims` and `placeholders`.
+- [Reasons on each change](outbound-reasons.md): `changes`, `added_claims` and `placeholders`.
 - [Send to your sequencer](https://docs.amdahl.ai/cookbooks/send-to-your-sequencer): put the finished emails in your sequencer. Amdahl sends no email and starts no campaign.
 - [Grade and report](../../skills/grade-and-report/SKILL.md): grade a finished email against your evidence.
 - [Agent platform overview](README.md): the doors, the scopes, the surface.

@@ -6,8 +6,8 @@
 #   run-dir      parent directory; each item gets <run-dir>/<id>/
 #   concurrency  grades in flight at once (default 3 - see below)
 #
-# Each item is one POST messages/optimize with mode "grade", the same call
-# grade.sh makes. The batch lane (`messages.optimize_batch`) does not take
+# Each item is one POST messages/outbound with mode "grade", the same call
+# grade.sh makes. The batch lane (POST messages/outbound/batch) does not take
 # `mode`, so a batch of grades is many single grades.
 #
 # ## Manifest format
@@ -30,7 +30,7 @@
 #
 # ## Why concurrency defaults to 3
 #
-# A workspace may run 3 optimizes at the same time and start 12 in any 60
+# A workspace may run 3 Outbound runs at the same time and start 12 in any 60
 # seconds, counted over every key, connector session and the console together.
 # A grade holds its call open while it is graded, so 3 workers fill the
 # in-flight limit on their own. A call over a limit waits in line for up to 15

@@ -8,7 +8,7 @@
 # ## Read this before you trust the delta
 #
 # These are TWO INDEPENDENT GRADES. Each call reads its own evidence: the
-# Optimizer retrieves from the workspace's conversations for that call, and
+# Outbound retrieves from the workspace's conversations for that call, and
 # nothing pins the second grade to the first one's quotes. So a difference
 # between v1 and v2 can come from your edit, from different evidence, or from
 # the judge itself, which does not give the same score every time

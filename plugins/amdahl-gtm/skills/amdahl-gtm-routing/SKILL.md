@@ -9,13 +9,13 @@ When the user's request touches a **person, company, deal, account, customer voi
 
 Amdahl reads the tenant's own CRM and call corpus. The interesting answer is almost always the **divergence** between the public story and the internal story: surface it, don't bury it.
 
-The server lists one tool per operation. The ones this skill routes to: **`optimize_message`**, **`optimize_message_batch`** + **`get_message_batch`** (outbound emails and LinkedIn messages), **`search_customers`** + **`list_search_fields`** (synchronous reads over the tenant corpus, three lanes), **`get_research`** / **`answer_research_question`** / **`cancel_research`** (a research job, started by `search_customers` with `route: "research"`), **`get_story`** (the workspace's own story), and **`list_connections`** / **`list_connection_syncs`** / **`reconnect_connection`** / **`list_connectors`** (the workspace's data sources). Route by what the ask needs:
+The server lists one tool per operation. The ones this skill routes to: **`outbound_message`**, **`outbound_message_batch`** + **`get_message_batch`** (outbound emails and LinkedIn messages), **`search_customers`** + **`list_search_fields`** (synchronous reads over the tenant corpus, three lanes), **`get_research`** / **`answer_research_question`** / **`cancel_research`** (a research job, started by `search_customers` with `route: "research"`), **`get_story`** (the workspace's own story), and **`list_connections`** / **`list_connection_syncs`** / **`reconnect_connection`** / **`list_connectors`** (the workspace's data sources). Route by what the ask needs:
 
 ## Routing
 
 | The user wants… | Use |
 |---|---|
-| Write outbound emails or LinkedIn messages | `optimize_message` for one; `optimize_message_batch`, then `get_message_batch`, for a list. A list of any size is one batch call (up to 500 items), including a 3-to-5 test batch. A loop of `optimize_message` writes one message per call, so a long list takes hours. |
+| Write outbound emails or LinkedIn messages | `outbound_message` for one; `outbound_message_batch`, then `get_message_batch`, for a list. A list of any size is one batch call (up to 500 items), including a 3-to-5 test batch. A loop of `outbound_message` writes one message per call, so a long list takes hours. |
 | A quick data lookup or fast answer ("just get me the number / the rows", a single fact) | `search_customers` { query, mode: "fuzzy" }. SYNCHRONOUS: returns rows + the SQL it ran in ONE call, no polling. Check `detail.uncovered` before presenting it as complete: a non-empty array names a part of the ask that produced no answer. There is no `blended` mode and no `synthesize`. |
 | A deterministic slice or an aggregate (exact filters, group-bys, metrics) | `search_customers` { mode: "filter" } with typed `filters` + `group_by`/`metrics`. The compiled SQL comes back as the receipt. Discover the field vocabulary first with `list_search_fields`. |
 | "What do customers say about X" / any meaning-shaped ask no column encodes | `search_customers` { mode: "semantic" }: ranked matches over the call corpus; read `mode_ran` + `freshness` before trusting the results. |
@@ -31,9 +31,9 @@ The server lists one tool per operation. The ones this skill routes to: **`optim
 
 ## Is Amdahl connected?
 
-These tools are on **every** workspace, so there is no capability check to make. Amdahl is connected when this session lists `search_customers` or `optimize_message`.
+These tools are on **every** workspace, so there is no capability check to make. Amdahl is connected when this session lists `search_customers` or `outbound_message`.
 
-A server that has not yet moved to one tool per operation lists older tools that each take an `action` instead, such as `search`, `messages` and `connections_read`. That server is connected too. Call each operation in this skill as the older tool with the matching `action`: `search_customers` is `search` { action: "query" }, `list_search_fields` is `search` { action: "fields" }, `optimize_message` is `messages` { action: "optimize" }, `optimize_message_batch` is `messages` { action: "optimize_batch" }, and `list_connections` is `connections_read` { action: "list" }. The other parameters are the same.
+A server that has not yet moved to one tool per operation lists older tools that each take an `action` instead, such as `search`, `messages` and `connections_read`. That server is connected too. Call each operation in this skill as the older tool with the matching `action`: `search_customers` is `search` { action: "query" }, `list_search_fields` is `search` { action: "fields" }, `outbound_message` is `messages` { action: "optimize" }, `outbound_message_batch` is `messages` { action: "optimize_batch" }, and `list_connections` is `connections_read` { action: "list" }. The other parameters are the same.
 
 If this session lists none of these tools, new or old, the Amdahl server is not connected: run `/amdahl-gtm:setup` rather than falling back to other tools.
 
@@ -41,7 +41,7 @@ If this session lists none of these tools, new or old, the Amdahl server is not 
 
 - Ground every claim: a verbatim call quote (speaker role + date) or a dated public source. No claims from memory.
 - The divergence section is the moat: generic tools cannot write it. Include it whenever both internal and external signal exist.
-- How Amdahl writes messages, and how to relay a result, is in the bundled `amdahl` skill. Read it before the first `optimize_message` or `optimize_message_batch` call.
+- How Amdahl writes messages, and how to relay a result, is in the bundled `amdahl` skill. Read it before the first `outbound_message` or `outbound_message_batch` call.
 - For the named plays (account deep-dive, competitor, meeting prep, win-loss, positioning, draft, pipeline, create-page), the `/amdahl-gtm:*` slash commands carry the full wave-structured recipe; prefer them when the user's ask maps cleanly to one.
 - If the Amdahl server isn't connected or a call fails on auth, tell the user to run `/amdahl-gtm:setup`.
 - The deep routing detail and operational defaults live server-side in the `system/amdahl_gtm_playbook` MCP prompt: pull it when you need more than this table.
