@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Prompt-run helpers: start a run of messages.optimize_prompt and read it until
+# Prompt-run helpers: start a run of POST messages/outbound_prompt and read it until
 # it settles. Sourced by prompt.sh, after _lib.sh (it uses api_call and
 # jsonpath).
 
@@ -30,7 +30,7 @@ PY
 # says the answer is such an earlier run.
 start_prompt_run() {
   local resp rid replayed
-  resp=$(api_call POST "messages/optimize_prompt" "$1") || return 1
+  resp=$(api_call POST "messages/outbound_prompt" "$1") || return 1
   rid=$(printf '%s' "$resp" | jsonpath data.run_id)
   if [ -z "$rid" ]; then
     echo "ERROR: could not start a prompt run. Last response: ${resp:0:400}" >&2
@@ -50,10 +50,10 @@ start_prompt_run() {
 poll_prompt_run() {
   local rid="$1" status resp path gap attempt
   if [ "$AMDAHL_WAIT_MS" -gt 0 ]; then
-    path="messages/optimize_prompt/$rid?wait_ms=$AMDAHL_WAIT_MS"
+    path="messages/outbound_prompt/$rid?wait_ms=$AMDAHL_WAIT_MS"
     gap=1   # the server did the waiting; this is a courtesy gap
   else
-    path="messages/optimize_prompt/$rid"
+    path="messages/outbound_prompt/$rid"
     gap="$POLL_INTERVAL"
   fi
 
@@ -76,6 +76,6 @@ poll_prompt_run() {
     echo "  read $attempt/$POLL_ATTEMPTS: ${status:-unreadable} $(printf '%s' "$resp" | jsonpath data.phase)" >&2
     sleep "$gap"
   done
-  echo "ERROR: prompt run $rid did not settle in time. Read it later: GET messages/optimize_prompt/$rid" >&2
+  echo "ERROR: prompt run $rid did not settle in time. Read it later: GET messages/outbound_prompt/$rid" >&2
   return 1
 }

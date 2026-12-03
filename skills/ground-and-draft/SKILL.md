@@ -65,8 +65,8 @@ actually said rather than in what the model assumes they would say.
    is telling you the theme is yours, not theirs.
 
 4. **Draft.** For an outbound email or LinkedIn message, ground, then Amdahl
-   writes. Do not draft it yourself: the Optimizer writes from context. Call
-   `POST /messages/optimize` (MCP: `optimize_message`) with:
+   writes. Do not draft it yourself: Outbound writes from context. Call
+   `POST /messages/outbound` (MCP: `outbound_message`) with:
    - `context.facts`: the recipient, the trigger or signal, what you offer, and
      the proof point, one fact per entry, each stated exactly as its source does.
      Never put a customer quote in a fact: a fact is graded as yours, not a
@@ -75,7 +75,7 @@ actually said rather than in what the model assumes they would say.
    - `context.max_words`: the length, as a number. It is checked exactly.
    - `"channel"`: `"email"` or `"linkedin"`. With no draft, nothing else says the
      channel.
-   - `"evidence": "workspace"`, so the Optimizer reads your customers' words
+   - `"evidence": "workspace"`, so Outbound reads your customers' words
      itself and checks the message's claims against them.
 
    The returned `message` is the draft. Use it as returned. See

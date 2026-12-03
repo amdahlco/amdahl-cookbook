@@ -1,13 +1,13 @@
 ---
 name: grade-and-report
-description: Grade a draft with the Amdahl Message Optimizer against your workspace's customer conversations, and report the result as a card built from the grade's own fields. Use after ground-and-draft, before anything publishes. Also covers comparing two drafts, grading a batch, and grading or improving the reusable prompt behind your drafts.
+description: Grade a draft with Amdahl Outbound against your workspace's customer conversations, and report the result as a card built from the grade's own fields. Use after ground-and-draft, before anything publishes. Also covers comparing two drafts, grading a batch, and grading or improving the reusable prompt behind your drafts.
 ---
 
 # grade-and-report
 
 The second half of the loop: (ground-and-draft) → **Grade → Fix**.
 
-Grades a draft with `POST /messages/optimize` and `mode: "grade"`, and shows a
+Grades a draft with `POST /messages/outbound` and `mode: "grade"`, and shows a
 card that `scripts/_lib.sh` builds from the response. The grade answers on the
 same call, and nothing is written.
 
@@ -28,7 +28,7 @@ Never say a grade makes a reply more likely.
 
 ## What the grade is
 
-The grade comes from the Optimizer's **final judge**, on five pass or fail lines:
+The grade comes from Outbound's **final judge**, on five pass or fail lines:
 `relevant_positioning`, `grounding`, `verified_specifics`, `differentiation` and
 `cta_clarity`. The score is `1 + 4 × passed / total`, so on five lines it takes
 six values: 1, 1.8, 2.6, 3.4, 4.2 and 5. The bar is 4.2. The response names the
@@ -128,7 +128,7 @@ bash scripts/batch.sh launch-q3.tsv runs/q3 3
 
 Grades a manifest of drafts at bounded concurrency, writing each item to
 `runs/q3/<id>/{report.md,grade.json,request.json,grade.log}`. Each item is one
-grade call. The batch lane (`messages.optimize_batch`) does not take `mode`.
+grade call. The batch lane (`POST /messages/outbound/batch`) does not take `mode`.
 
 **The manifest is TSV**: one item per line, blank lines and lines starting with
 `#` ignored, so you can comment an item out without deleting it:
@@ -141,7 +141,7 @@ id <TAB> file [<TAB> context.json]
 keep it filesystem-safe. A `.json` file is sent as the request object; anything
 else is sent as `message`, the same rule `grade.sh` uses.
 
-**Concurrency defaults to 3.** A workspace may run 3 optimizes at the same time
+**Concurrency defaults to 3.** A workspace may run 3 Outbound runs at the same time
 and start 12 in any 60 seconds, counted over every key, connector session and
 the console together. A grade holds its call open while it is graded, so 3
 workers fill the in-flight limit. A call over a limit waits up to 15 seconds and
@@ -161,13 +161,13 @@ item's directory to send it again.
 bash scripts/prompt.sh prompt.md runs/prompt-v3 improve extras.json
 ```
 
-`POST /messages/optimize_prompt` grades a reusable prompt by the emails it
+`POST /messages/outbound_prompt` grades a reusable prompt by the emails it
 writes for sample recipients (up to 6, in `extras.json` as `recipients`; with
 none, Amdahl picks accounts from your workspace). `grade` mode grades those
 emails. `improve` mode (the default) also tries revisions of the prompt and
 returns one only when it wrote better email on recipients held out from the
 revision. A run takes minutes: the script reads
-`GET /messages/optimize_prompt/{id}?wait_ms=30000` until it settles, then writes
+`GET /messages/outbound_prompt/{id}?wait_ms=30000` until it settles, then writes
 `run.json`, `report.md` and, when `outcome` is `improved`, `prompt.md`.
 
 The card prints `lift` only when `lift_reportable` is `true`; otherwise it
@@ -183,7 +183,7 @@ judge's, never lift. A prompt that reads as one message is refused with
 | `AMDAHL_KEY` | - | Workspace API key. `AMDAHL_API_KEY` and `AMDAHL_MCP_API_KEY` are accepted too. |
 | `AMDAHL_API_BASE` | production | Point at a non-production workspace. |
 | `AMDAHL_EVIDENCE` | `workspace` | What a grade reads. `off` grades `cta_clarity` alone. A request file that sets `evidence` keeps its own value. |
-| `AMDAHL_HTTP_TIMEOUT` | `330` | curl's wall clock per call, in seconds. A grade answers on the call, and the Optimizer's own deadline is 300 seconds. |
+| `AMDAHL_HTTP_TIMEOUT` | `330` | curl's wall clock per call, in seconds. A grade answers on the call, and Outbound's own deadline is 300 seconds. |
 | `AMDAHL_WAIT_MS` | `30000` | How long the server holds each prompt-run read open (`?wait_ms=`). `0` falls back to tight polling. |
 | `AMDAHL_POLL_ATTEMPTS` | `40` | Prompt-run read ceiling, counted in blocking reads: 40 x 30s is 20 minutes. |
 | `AMDAHL_POLL_INTERVAL` | `15` | Gap between reads, only used when `AMDAHL_WAIT_MS=0`. |

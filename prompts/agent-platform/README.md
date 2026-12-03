@@ -15,11 +15,11 @@ All three synchronous lanes are the SAME endpoint. `search.query` (`POST /search
 
 ## No prerequisite — this surface ships to every workspace
 
-Everything in this section that is still live (the per-operation MCP tools such as `search_customers`, `start_research`, `get_research` and `optimize_message`; `POST /search/query` and `GET /search/fields` on REST) is available on **every** workspace. The Chat, Routine and saved-agent tools and routes are retired (see the note above).
+Everything in this section that is still live (the per-operation MCP tools such as `search_customers`, `start_research`, `get_research` and `outbound_message`; `POST /search/query` and `GET /search/fields` on REST) is available on **every** workspace. The Chat, Routine and saved-agent tools and routes are retired (see the note above).
 
 Earlier versions of this page named an `agent_v2` per-workspace flag and a `403` with `error.code: "feature_disabled"`. **Neither exists** — the flag is retired and there is one code path. If you built a capability check around that error, delete it.
 
-The MCP server lists one tool per operation (for example `search_customers`, `get_research`, `optimize_message` and `get_setup_status`), and none of them takes an `action` param. The older names (`search`, `agents_read`, `evals_manage`, ...) still answer for a deprecation window but are not listed. Subscriptions are REST only. The `blueprints` and `pages` tools were retired (those are console surfaces now).
+The MCP server lists one tool per operation (for example `search_customers`, `get_research`, `outbound_message` and `get_setup_status`), and none of them takes an `action` param. The older names (`search`, `agents_read`, `evals_manage`, ...) still answer for a deprecation window but are not listed. Subscriptions are REST only. The `blueprints` and `pages` tools were retired (those are console surfaces now).
 
 ## Scopes — what an MCP key / API key needs
 
@@ -30,7 +30,7 @@ Everything here is covered by the **`mcp_customer_agent`** scope bundle (the def
 | `search.query` (fast lane, structured, semantic) / `search.fields` | `data:read` |
 | Start a research job (`route: "research"` or `POST /research`) | `conversations:write` |
 | Read or poll a research job | `conversations:read` |
-| Optimize or grade a message / read a prompt run | `messages:execute` (editor role or above) |
+| Write or grade a message / read a prompt run | `messages:execute` (editor role or above) |
 | Start / rename a Chat | `conversations:write` |
 | Read a Chat / poll a run | `conversations:read` |
 | Answer a pause / cancel a run | `workflows:write` |
@@ -69,11 +69,11 @@ Before the individual calls, the shape of the whole thing — where Amdahl sits 
 
 ## Messages: improve or write a sequence
 
-The Message Optimizer (`POST /messages/optimize`, MCP `optimize_message`) writes and improves one message per call. These recipes chain it across a sequence and read its reasons.
+Outbound (`POST /messages/outbound`, MCP `outbound_message`) writes and improves one message per call. These recipes chain it across a sequence and read its reasons.
 
 - [Improve a sequence](improve-a-sequence.md): improve a multi-email sequence in order: email k carries the improved emails 1 to k-1 as `context.prior_touches`, so it is written as a follow-up. A worked request and response.
-- [Write a sequence from a goal and a plan](write-a-sequence.md): no drafts: one optimize per email with `context.rules` for the goal and the email's job, plus `prior_touches` from the emails already written.
-- [Reasons on each change](optimize-reasons.md): `changes`, `added_claims` and `placeholders` on a rewrite, `changes` on a prompt run, and when each is absent.
+- [Write a sequence from a goal and a plan](write-a-sequence.md): no drafts: one Outbound run per email with `context.rules` for the goal and the email's job, plus `prior_touches` from the emails already written.
+- [Reasons on each change](outbound-reasons.md): `changes`, `added_claims` and `placeholders` on a rewrite, `changes` on a prompt run, and when each is absent.
 
 ## End-to-end use cases
 
