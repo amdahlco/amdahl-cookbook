@@ -21,9 +21,9 @@ Amdahl returns text. It sends no email and starts no campaign.
 
 ## What a call with no draft needs
 
-- **Something to write from.** The server accepts a call with no `message` when `context` holds at least one of `facts`, `rules`, `voice_examples` or `prior_touches` (or you send `recipient`). A call with only `max_words`, `keep_cta`, `banned_phrases` or `banned_punctuation` is refused: those say what a message may not do, not what to write.
+- **Something to write from.** The server accepts a call with no `message` when `context` holds at least one of `facts`, `rules`, `voice_examples` or `prior_touches` (or you send `recipient`). A call with only `max_words`, `keep_cta` (deprecated), `banned_phrases` or `banned_punctuation` is refused: those say what a message may not do, not what to write.
 - **A channel.** Send `"channel": "email"`. With no draft, nothing else says it, and the channel sets the length and format.
-- **Facts about the recipient and the offer.** Put what is true about the recipient or the offer in `context.facts`. Put what the message must or must not do in `context.rules`. Up to 10 facts, each up to 1,000 characters.
+- **Facts about the recipient and the offer.** Put what is true about the recipient or the offer in `context.facts`. Put what the message must or must not do in `context.rules`, and the closing ask in `context.ask`. Up to 10 facts, each up to 1,000 characters.
 
 ## Request
 
@@ -32,6 +32,7 @@ Amdahl returns text. It sends no email and starts no campaign.
 | `channel` | `email` |
 | `context.rules` | up to 20, each up to 500 characters once trimmed. A rule is a string, or `{ "text": "...", "strict": false }` for a style preference. Rules steer the rewrite. They are not quoted in the message |
 | `context.facts` | what you know first-hand, one fact per entry |
+| `context.ask` | the closing ask, up to 500 characters once trimmed. A string is used word for word, and the message ends on it. `{ "text": "...", "reword": true }` lets Amdahl keep the meaning and reword it. Leave it out and Amdahl writes the ask. It wins over a rule that orders a different ask, and that rule is listed in `omitted`. It replaces `keep_cta`, which is deprecated |
 | `context.prior_touches` | the emails already written, as in [Improve a sequence](improve-a-sequence.md#request) |
 | `message` | leave out |
 
@@ -147,7 +148,7 @@ Stop if a call returns ok false, and tell me why. Show me each email with its wh
 ## Tips
 
 - **Put the goal in every call.** Each call is separate. Email 3 knows the goal only if its own rules say it.
-- **Facts are not rules.** A request sent whole as a fact can outweigh the length, tone and exclusions it carries. Split it: the ask and the limits go in `rules`, what is true goes in `facts`.
+- **Facts are not rules.** A request sent whole as a fact can outweigh the length, tone and exclusions it carries. Split it: the limits go in `rules`, the closing ask goes in `ask`, and what is true goes in `facts`.
 - **Never put a customer quote in a fact.** A fact is graded as your own claim.
 - **Keep the voice.** Add `context.voice_examples` (up to 5 of your own messages) to match the sender's voice. Amdahl matches it and does not copy the words.
 

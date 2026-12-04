@@ -71,7 +71,10 @@ actually said rather than in what the model assumes they would say.
      the proof point, one fact per entry, each stated exactly as its source does.
      Never put a customer quote in a fact: a fact is graded as yours, not a
      customer's.
-   - `context.rules`: the voice and the ask.
+   - `context.rules`: the voice.
+   - `context.ask`: the closing ask. A string is used word for word, and the
+     message ends on it. Send `{"text": "...", "reword": true}` to let Amdahl
+     reword it. Leave it out and Amdahl writes the ask.
    - `context.max_words`: the length, as a number. It is checked exactly.
    - `"channel"`: `"email"` or `"linkedin"`. With no draft, nothing else says the
      channel.
