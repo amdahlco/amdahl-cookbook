@@ -46,6 +46,23 @@ Cite sources for every public signal. If a signal is internal (a customer mentio
 3. **Don't fire all 25 into outbound at once.** Pilot the top 5 with personalized outreach; if 2–3 of those engage, the signal profile is calibrated. If 0 engage, the profile needs another iteration.
 4. **Re-run quarterly.** Win patterns shift as the product, the market, and the segment shift; the signal profile from 12 months ago may already be stale.
 
+## Sending a Clay or Google Maps list to Amdahl
+
+If the list came from Clay or Google Maps, send its column headers, each with up to 3 sample values, to `match_lead_columns` first and confirm the suggested matches. Then send each row's values in `recipient.enrichment` when you call `outbound_message`: each field becomes one fact the message may state, and a licence or new location date from the last 180 days can be the reason to write.
+
+```json
+{ "columns": [ { "header": "Google Rating", "values": ["4.8"] },
+               { "header": "user_ratings_total", "values": ["212"] },
+               { "header": "License Issue Date", "values": ["2026-09-03"] } ] }
+```
+
+```json
+{ "recipient": { "name": "Sam Ortiz", "company": "Acme Plumbing", "domain": "acmeplumbing.example",
+    "enrichment": { "google_rating": { "value": 4.8, "source": "google_maps" },
+                    "review_count": { "value": 212, "source": "google_maps" },
+                    "licence_registered_on": { "value": "2026-09-03", "source": "clay" } } } }
+```
+
 ## Variations
 
 - **Smaller / sharper**: "Give me 10 companies instead of 25, with deeper notes on each — full company brief, recent signal, named contacts." Useful for a high-touch outbound motion.
