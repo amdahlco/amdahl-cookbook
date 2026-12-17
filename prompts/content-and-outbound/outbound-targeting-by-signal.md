@@ -48,7 +48,7 @@ Cite sources for every public signal. If a signal is internal (a customer mentio
 
 ## Send a Clay or Google Maps list with its company facts
 
-When the list comes from Clay or Google Maps, `match_lead_columns` (`POST /messages/match_columns`) suggests which column holds which of the 13 `recipient.enrichment` fields, and headers like `Google Rating`, `Reviews` and `New Location Date` match by name with no model call. Send each lead's values in `recipient.enrichment` on the Outbound call: each field becomes a fact the message may state, and a change dated in the last 180 days, such as the new location below, can be its reason to write (on a workspace whose calls carry no context pack, `ignored_params` lists `recipient.enrichment` and the fields are not read).
+When the list comes from Clay or Google Maps, `match_lead_columns` (`POST /messages/match_columns`) suggests which column holds which of the 13 `recipient.enrichment` fields, and headers like `Google Rating`, `Reviews` and `New Location Date` match by name with no model call. Send each lead's values in `recipient.enrichment` on the Outbound call: each field becomes a fact the message may state, and a dated change such as `new_location_opened_on` can be its reason to write while it is at most 180 days old (on a workspace whose calls carry no context pack, `ignored_params` lists `recipient.enrichment` and the fields are not read).
 
 ```json
 { "recipient": { "company": "Acme Plumbing", "domain": "acmeplumbing.co.uk",
