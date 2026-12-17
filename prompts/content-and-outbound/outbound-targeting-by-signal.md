@@ -46,6 +46,17 @@ Cite sources for every public signal. If a signal is internal (a customer mentio
 3. **Don't fire all 25 into outbound at once.** Pilot the top 5 with personalized outreach; if 2–3 of those engage, the signal profile is calibrated. If 0 engage, the profile needs another iteration.
 4. **Re-run quarterly.** Win patterns shift as the product, the market, and the segment shift; the signal profile from 12 months ago may already be stale.
 
+## Send a Clay or Google Maps list with its company facts
+
+When the list comes from Clay or Google Maps, `match_lead_columns` (`POST /messages/match_columns`) suggests which column holds which of the 13 `recipient.enrichment` fields, and headers like `Google Rating`, `Reviews` and `New Location Date` match by name with no model call. Send each lead's values in `recipient.enrichment` on the Outbound call: each field becomes a fact the message may state, and a change dated in the last 180 days, such as the new location below, can be its reason to write (on a workspace whose calls carry no context pack, `ignored_params` lists `recipient.enrichment` and the fields are not read).
+
+```json
+{ "recipient": { "company": "Acme Plumbing", "domain": "acmeplumbing.co.uk",
+    "enrichment": { "google_rating": { "value": 4.8, "source": "google_maps" },
+                    "review_count": { "value": 212, "source": "google_maps" },
+                    "new_location_opened_on": { "value": "2026-11-04", "source": "clay" } } } }
+```
+
 ## Variations
 
 - **Smaller / sharper**: "Give me 10 companies instead of 25, with deeper notes on each — full company brief, recent signal, named contacts." Useful for a high-touch outbound motion.
